@@ -19,7 +19,7 @@ Use Apache, PHP 8.x with PDO MySQL and SimpleXML, and MySQL 8.0.16 or later for 
 1. Start Apache and your database server. If MySQL runs separately from XAMPP, use its configured port and avoid starting two servers on the same port.
 2. For a fresh installation, place the PHP pages, root `.htaccess`, and the `api/`, `assets/`, `config/` and `includes/` folders directly in `C:\xampp\htdocs\AgroLink\`. Keep the Git repository, SQL files and university documents outside the public web directory.
 3. For a new database, open [phpMyAdmin](http://localhost/phpmyadmin/) and import [agrolink.sql](database/agrolink.sql) first. It creates the `agrolink` database and 22 tables. Import [seed.sql](database/seed.sql) once to add sample farms and produce. **Skip both imports if the database is already populated.**
-4. Check the connection settings below, then open [AgroLink](http://localhost/AgroLink/index.php). Use the PHP page rather than the older static HTML prototype.
+4. Check the connection settings below, then open [AgroLink](http://localhost/AgroLink/index.php).
 5. [Register a test account](http://localhost/AgroLink/register.php). The sample farmers have no usable passwords. Administrator registration is unavailable on the public form.
 
 If your Git checkout and XAMPP folder are separate, saving changes in the checkout does not update the running site automatically. Confirm the served path before replacing files.
