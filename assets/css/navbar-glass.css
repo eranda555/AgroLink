@@ -1,0 +1,148 @@
+:root {
+  --glass-blur: 16px;
+  --glass-bg: rgba(255,255,255,.58);
+  --agrolink-green: var(--brand-primary, #15543e);
+  --glass-rim: 0 0 0 1px rgba(15,61,46,.06), inset 0 1px 0 rgba(255,255,255,.9);
+  --glass-speed: 260ms;
+}
+
+#masthead { background:transparent; border:0; pointer-events:none }
+#masthead::before {
+  content:"";
+  position:absolute;
+  inset:-16px 0 0;
+  background:var(--bg-canvas);
+  transition:transform var(--glass-speed) var(--ease-smooth);
+}
+#masthead .navbar {
+  position:relative;
+  pointer-events:auto;
+  transition:transform var(--glass-speed) var(--ease-smooth);
+}
+/* Visually remove 8px on each side without moving the page's layout. */
+#masthead.is-scrolled::before {
+  transform:translateY(-16px);
+  background:rgba(255,255,255,.95);
+  box-shadow:0 1px rgba(15,61,46,.08);
+}
+#masthead.is-scrolled .navbar { transform:translateY(-8px) }
+#masthead :focus-visible { outline:3px solid var(--agrolink-green); outline-offset:3px }
+.nav-glass-dock {
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  background:transparent;
+  border:none;
+  outline:none;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  padding:0;
+  gap:4px;
+}
+.nav-glass-dock [data-nav-item] {
+  z-index:2;
+  border-radius:999px;
+  white-space:nowrap;
+  justify-content:center;
+  padding-inline:clamp(12px,1.35vw,23px);
+  font-weight:600;
+  color:#34493f;
+}
+.nav-glass-dock a[aria-current] { color:var(--agrolink-green) }
+/* Fade a second ink layer for contrast without changing glyph metrics. */
+.nav-glass-dock [data-ink]::after {
+  content:attr(data-ink);
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+  user-select:none;
+  color:#0f392b;
+  text-shadow:0 0 .01px currentColor;
+  opacity:var(--ink-opacity,0);
+}
+.nav-glass-lens,.nav-glass-sheen {
+  position:absolute;
+  pointer-events:none;
+  user-select:none;
+  opacity:0;
+  border-radius:999px;
+}
+.nav-glass-lens {
+  z-index:0;
+  left:0;
+  top:50%;
+  width:100px;
+  height:44px;
+  transform-origin:0 50%;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(15,61,46,.12);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(15,61,46,.06),0 8px 20px -6px rgba(15,61,46,.16);
+}
+.nav-glass-sheen {
+  z-index:1;
+  inset:0;
+  background:radial-gradient(120px circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 70%);
+  opacity:var(--sheen-opacity,0);
+  transition:opacity var(--dur-fast) var(--ease-smooth);
+}
+.account > a:not(.button) { position:relative; isolation:isolate; border-radius:999px }
+.account > a:not(.button)::before {
+  content:""; position:absolute; inset:2px -10px; border-radius:inherit;
+  background:var(--glass-bg); box-shadow:var(--glass-rim); z-index:-1;
+  opacity:var(--login-light,0); pointer-events:none;
+}
+.account > .button {
+  position:relative; overflow:hidden; isolation:isolate;
+  transition:transform var(--dur-fast) var(--ease-smooth);
+}
+.account > .button::after {
+  content:""; position:absolute; inset:0;
+  pointer-events:none;
+  background:linear-gradient(110deg,transparent 25%,#ffffff45 49%,transparent 74%);
+  transform:translateX(-110%);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .nav-glass-lens {
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(150%);
+    backdrop-filter:blur(var(--glass-blur)) saturate(150%);
+  }
+  #masthead.is-scrolled::before {
+    background:rgba(248,248,241,.84);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .account > .button:hover {
+    transform:translateY(-1px);
+    box-shadow:0 7px 14px -7px #15543e66;
+  }
+  .account > .button:hover::after { transform:translateX(110%); transition:transform 520ms var(--ease-smooth) }
+}
+@media (min-width:992px) {
+  .navbar { gap:18px }
+  #drawer { gap:18px }
+  .account { flex:none; gap:20px }
+}
+@media (min-width:992px) and (max-width:1199px) {
+  .navbar.container { width:96% }
+  .navbar,#drawer,.account { gap:12px }
+  .nav-glass-dock [data-nav-item] { font-size:.9rem; padding-inline:11px }
+  .account .button { padding-inline:16px }
+  .account .badge { max-width:100px }
+}
+@media (max-width:991px), (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  .nav-glass-lens,.nav-glass-sheen { display:none }
+  .nav-glass-dock a:focus-visible { background:var(--brand-tint) }
+}
+@media (max-width:991px) {
+  .nav-glass-dock { margin-top:10px; align-items:stretch; gap:2px }
+  .nav-glass-dock [data-nav-item] { justify-content:flex-start; border-radius:10px; padding-inline:16px }
+  #masthead.is-scrolled .navbar { transform:translateY(-3px) }
+  #masthead.is-scrolled::before { transform:translateY(-6px) }
+  #drawer.show { max-height:calc(100dvh - 80px); overflow:auto }
+  .account { padding:16px 8px 10px }
+}

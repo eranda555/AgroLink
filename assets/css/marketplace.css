@@ -1,0 +1,104 @@
+/* Shared type, buttons, product surfaces and navigation come from the homepage. */
+.catalog { padding-block:28px 88px; overflow-x:clip; overflow-clip-margin:12px; font-variant-numeric:tabular-nums }
+.catalog > nav { color:var(--text-secondary); font-size:.9rem; word-spacing:6px }
+.catalog h1 { margin:24px 0 10px; font-size:clamp(2.35rem,4vw,3.3rem) }
+.catalog > p { font-size:1.08rem }
+#marketplace-catalog { margin-top:20px }
+.catalog-tools,.catalog-tools label,#chips,#pages,.prices,.facet-panel fieldset label { display:flex; align-items:center; gap:12px }
+.catalog-tools { position:sticky; top:74px; z-index:5; gap:22px; padding-block:16px; background:var(--bg-canvas) }
+.catalog-tools.pinned { background:rgba(248,248,241,.94); backdrop-filter:blur(12px); box-shadow:0 14px 16px -18px #14392655 }
+.catalog-tools .search { flex:1; min-width:0; padding-block:3px; border-radius:13px }
+.catalog-tools label,.catalog-tools select { font-size:.93rem; font-weight:600 }
+.catalog-tools select { height:52px }
+#count { color:var(--text-secondary); font-size:.92rem }
+#erase { width:44px; font-size:1.45rem }
+#chips { flex-wrap:wrap; gap:8px }
+#chips:not(:empty) { padding:2px 0 14px }
+#chips button,#filter-toggle { background:var(--brand-tint); color:var(--brand-primary); border-radius:24px; font-size:.88rem; padding:5px 14px; overflow-wrap:anywhere; min-height:36px }
+#chips [data-clear] { background:none }
+.catalog-layout,#lots { display:grid; align-items:start; gap:clamp(16px,1.7vw,26px) }
+.catalog-layout { grid-template-columns:minmax(0,1fr) minmax(0,3fr); margin-top:12px }
+#facets { position:sticky; top:calc(96px + 72px); max-height:calc(100dvh - 184px); overflow:auto; border-radius:var(--radius) }
+.facet-panel,#no-lots { border:1px solid var(--border-subtle); background:white; border-radius:var(--radius); padding:clamp(16px,1.6vw,24px) }
+.facet-panel h2 { font-size:1.38rem }
+.facet-panel a { font-size:.88rem }
+.facet-panel a:hover,#chips [data-clear]:hover { text-decoration:underline }
+.facet-panel fieldset,.district { display:block; min-width:0; margin:18px 0 0; border:0; border-top:1px solid var(--border-subtle); padding:16px 0 0 }
+.facet-panel legend,.district { font-weight:700 }
+.facet-panel legend { float:left; width:100%; margin-bottom:6px; padding:0 }
+.facet-panel fieldset label { clear:both; gap:10px; min-height:34px; font-size:.94rem; overflow-wrap:anywhere }
+.facet-panel input:not([type=number]) { flex:none; width:18px; height:18px; min-height:0; margin:0; accent-color:var(--brand-primary); cursor:pointer }
+.facet-panel select,.prices input { display:block; width:100%; margin-top:7px; padding:9px; font-weight:400; font-size:.94rem }
+.prices { clear:both }
+.facet-panel .prices label { display:block; min-width:0; font-size:.83rem; color:var(--text-secondary) }
+#filter-note { color:var(--status-error); font-size:.86rem }
+#filter-toggle,.enhanced .apply { display:none }
+#lots { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:20px }
+#lots .photo { aspect-ratio:4/3 }
+#lots .info { padding:clamp(14px,1.3vw,20px) }
+#lots .info b { font-size:.89rem }
+#lots .stock { align-self:flex-start; margin-top:auto; border-radius:20px }
+#lots .details { display:flex; justify-content:space-between; align-items:center; margin-top:18px; border-top:1px solid var(--border-subtle); padding-top:12px }
+#lots .details span { font-size:1.3rem }
+#lots .product:is(:hover,:focus-within) { border-color:var(--brand-primary) }
+#no-lots { text-align:center; padding-block:72px }
+#no-lots h2 { margin:14px 0 24px; font-size:1.6rem }
+#failure { margin-bottom:14px; color:var(--status-error); background:#ffede4; border-radius:12px; padding:8px 16px }
+#failure button { margin-left:10px; text-decoration:underline }
+#pages { margin-top:30px; justify-content:center; flex-wrap:wrap; gap:6px }
+#pages :is(a,span) { display:grid; place-items:center; border-radius:12px; min-width:44px; height:44px; padding-inline:10px }
+#pages a:hover { background:var(--brand-tint) }
+#pages a[aria-current] { color:white; background:var(--brand-primary) }
+#pages span { color:var(--text-secondary) }
+#pages small { width:100%; text-align:center; color:var(--text-secondary) }
+#quick img { height:auto; aspect-ratio:4/3 }
+#quick h2 { font-size:2rem }
+#quick .note { margin-top:16px }
+#quick .actions { margin-top:20px; gap:16px }
+#quick .button { margin:0 }
+.catalog .button { position:relative; overflow:clip }
+@media (max-width:991.98px) {
+  .catalog-layout { grid-template-columns:minmax(0,1fr) }
+  #facets { position:static; max-height:none; overflow:visible }
+  .enhanced #facets.collapse:not(.show) { display:none }
+  #facets.collapsing { overflow:clip; transition:none }
+  .enhanced #filter-toggle,.enhanced .apply { display:block; min-height:44px }
+  .apply { width:100%; margin-top:14px }
+  .facet-panel fieldset label,#chips button { min-height:44px }
+  .catalog-tools { flex-wrap:wrap; gap:8px; top:76px; padding-block:10px }
+  .catalog-tools .search { flex-basis:100% }
+  .catalog-tools label { margin-left:auto }
+  #lots { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:620px) {
+  #lots { grid-template-columns:minmax(0,1fr) }
+  #count { order:4; width:100% }
+  .catalog-tools label { font-size:0; gap:0; flex:1; min-width:0 }
+  .catalog-tools select { width:100%; height:44px; padding:6px }
+  .catalog-tools .search { padding-left:10px; gap:6px; font-size:.88rem }
+  .catalog h1 { margin-top:16px }
+  .catalog > p { font-size:1rem }
+}
+#lots.busy .product > * { opacity:0 }
+#lots.skeleton .product { background:linear-gradient(#dae6de 0 0) top/100% 54% no-repeat,linear-gradient(#e4ede7 0 0) 16px 67%/70% 16px no-repeat,linear-gradient(#e4ede7 0 0) 16px 78%/48% 14px no-repeat,white }
+#lots.skeleton .product::after,.catalog .button::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,transparent 25%,#ffffff80,transparent 75%); transform:translateX(-110%); pointer-events:none }
+@keyframes catalog-in { from { opacity:0; transform:translateY(16px) } }
+@keyframes catalog-pop { from { opacity:0; transform:scale(.96) } }
+@keyframes catalog-fade { from { opacity:0 } }
+@keyframes catalog-sweep { to { transform:translateX(110%) } }
+@media (prefers-reduced-motion:no-preference) {
+  #lots .product { animation:catalog-in 500ms var(--ease-out-expo) var(--delay,0ms) backwards; transition:transform 180ms }
+  #lots .product:nth-child(2) { --delay:55ms }
+  #lots .product:nth-child(3) { --delay:110ms }
+  #lots .product:nth-child(4) { --delay:165ms }
+  #lots .product:nth-child(5) { --delay:220ms }
+  #lots .product:nth-child(n+6) { --delay:275ms }
+  #lots .product > * { transition:opacity 140ms }
+  #lots.skeleton .product::after { animation:catalog-sweep 1.1s linear infinite }
+  #chips button { animation:catalog-pop 180ms ease-out }
+  #quick[open] { animation:catalog-pop 300ms var(--ease-out-expo) }
+  #quick[open]::backdrop { animation:catalog-fade 200ms }
+  .catalog .button { transition:transform 180ms }
+  .catalog .button:hover::after { animation:catalog-sweep 550ms }
+  .catalog .button:active { transform:scale(.98) }
+}

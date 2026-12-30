@@ -1,0 +1,69 @@
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 180ms;
+  --dur-base: 500ms;
+  --dur-reveal: 750ms;
+  --stagger-step: 65ms;
+}
+.scroll-progress { position:fixed; inset:0 0 auto; height:3px; z-index:15; background:var(--brand-primary); transform-origin:left; transform:scaleX(0) }
+.collapsing { overflow:hidden; height:0; transition:height .32s var(--ease-smooth), opacity .32s var(--ease-smooth); opacity:0 }
+#drawer.collapsing { transition:height .32s var(--ease-smooth),opacity .24s var(--ease-smooth) }
+.toggle[aria-expanded="true"] + #drawer.collapsing { opacity:1 }
+#drawer.show { opacity:1 }
+.meter span { transform:scaleX(var(--ratio,0)) }
+@keyframes enter {
+  from { opacity:0; transform:translateY(22px) }
+  to { opacity:1; transform:translateY(0) }
+}
+@keyframes rise {
+  from { opacity:0; transform:translateY(18px) }
+  to { opacity:1; transform:translateY(0) }
+}
+@keyframes grow {
+  from { opacity:0; transform:scale(.98) }
+  to { opacity:1; transform:scale(1) }
+}
+@keyframes shimmer {
+  from { background-position:180% 0 }
+  to { background-position:-80% 0 }
+}
+.grid.loading .product { pointer-events:none }
+.grid.loading .product::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(100deg,#e6ece5 30%,#f4f7f1 48%,#e6ece5 66%) 0 0 / 220% 100%;
+  mask:linear-gradient(#000 0 0) top / 100% 56%,linear-gradient(#000 0 0) 16px 68% / 65% 16px,
+       linear-gradient(#000 0 0) 16px 79% / 80% 12px,linear-gradient(#000 0 0) 16px 92% / 40% 16px;
+  mask-repeat:no-repeat;
+}
+@media(prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth }
+  .button,.details span { transition:transform var(--dur-fast) var(--ease-smooth),background var(--dur-fast),color var(--dur-fast) }
+  .search { transition:box-shadow var(--dur-fast) var(--ease-smooth) }
+  .js-motion .hero-copy em,.js-motion .hero-copy p,.js-motion .hero-actions { animation:enter var(--dur-reveal) var(--ease-out-expo) backwards }
+  .js-motion .hero-copy p { animation-delay:80ms }
+  .js-motion .hero-actions { animation-delay:160ms }
+  .js-motion .reveal { animation:rise var(--dur-reveal) var(--ease-out-expo) backwards }
+  .js-motion .join.reveal { animation-name:grow }
+  .join.reveal .actions { animation:enter var(--dur-reveal) var(--ease-out-expo) 130ms backwards }
+  .rail a,.rail span,.chapter { transition:opacity var(--dur-base),transform var(--dur-base) var(--ease-out-expo),background var(--dur-base) }
+  .meter span { transition:transform 900ms var(--ease-out-expo) }
+  .product { transition:transform var(--dur-fast),border-color var(--dur-fast) }
+  .photo img { transition:transform var(--dur-base) var(--ease-out-expo) }
+  .product:hover { transform:translateY(-4px); border-color:#7e9b88 }
+  .product:hover img { transform:scale(1.04) }
+  .product:hover .details span { transform:translateX(4px) }
+  .grid .photo,.grid .info { transition:opacity 150ms ease }
+  .loading .photo,.loading .info { opacity:0 }
+  .loading .product::after { animation:shimmer 1.2s linear infinite }
+  .js-motion .product.arrive { animation:rise var(--dur-base) var(--ease-out-expo) calc(var(--i,0) * var(--stagger-step)) backwards }
+  .js-motion .product.reveal { animation-delay:calc(var(--i,0) * var(--stagger-step)) }
+}
+@media(min-width:992px) and (prefers-reduced-motion:no-preference) {
+  .js-motion .story.tracking .chapter:not(.active) { opacity:.65; transform:scale(.985) }
+  .js-motion .tracking .rail a:not([aria-current],:hover,:focus-visible) { opacity:.45 }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
+  .scroll-progress,.grid.loading .product::after { display:none }
+}
