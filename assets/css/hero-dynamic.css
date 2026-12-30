@@ -1,0 +1,178 @@
+:root {
+  /* Keep the upper fade shorter than the crop band for a clear bottom edge. */
+  --hero-bg-cream: var(--bg-canvas, #f8f8f1);
+  --edge-feather-left: 24%;
+  --edge-feather-bottom: 120px;
+  --edge-feather-top: 110px;
+  --hero-bottom-upper-fade: 96px;
+  --stage-scroll-height: 220vh;
+  --frame-target-radius: 24px;
+}
+
+.hero {
+  overflow-x: clip;
+  background: var(--hero-bg-cream);
+  --gutter: max(5%, 50% - 660px);
+}
+.hero-sticky-viewport {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.hero-copy, .hero-story {
+  position: relative;
+  z-index: 2;
+}
+.hero-copy {
+  margin-left: var(--gutter);
+  width: min(40%, 575px);
+  padding: 4vw 0 calc(var(--edge-feather-bottom) + 36px);
+}
+.hero-frame, .hero-reveal, .hero-blend, .cream-fade, .hero-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-frame {
+  overflow: clip;
+}
+.hero-reveal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 48%;
+  transform-origin: 60% 55%;
+}
+@media (min-width: 992px) {
+  .hero-blend::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--top-offset, 0px) + var(--edge-feather-top));
+    background: var(--hero-bg-cream);
+    mask-image: linear-gradient(to top, transparent,
+      rgba(0,0,0,.04) calc(var(--edge-feather-top) * .125),
+      rgba(0,0,0,.16) calc(var(--edge-feather-top) * .25),
+      rgba(0,0,0,.32) calc(var(--edge-feather-top) * .375),
+      rgba(0,0,0,.50) calc(var(--edge-feather-top) * .5),
+      rgba(0,0,0,.68) calc(var(--edge-feather-top) * .625),
+      rgba(0,0,0,.84) calc(var(--edge-feather-top) * .75),
+      rgba(0,0,0,.96) calc(var(--edge-feather-top) * .875),
+      #000 var(--edge-feather-top));
+  }
+}
+/* The three intersecting masks soften the side, sweep and inner bend together. */
+.cream-fade {
+  --band-start: calc(100% - var(--edge-feather-bottom));
+  transform-origin: top;
+  background: var(--hero-bg-cream);
+  mask-image:
+    linear-gradient(to right, #000 0 37%,
+      rgba(0,0,0,.99) calc(37% + var(--edge-feather-left) * .125),
+      rgba(0,0,0,.96) calc(37% + var(--edge-feather-left) * .25),
+      rgba(0,0,0,.88) calc(37% + var(--edge-feather-left) * .375),
+      rgba(0,0,0,.66) calc(37% + var(--edge-feather-left) * .55),
+      rgba(0,0,0,.34) calc(37% + var(--edge-feather-left) * .70),
+      rgba(0,0,0,.08) calc(37% + var(--edge-feather-left) * .85),
+      rgba(0,0,0,.02) calc(37% + var(--edge-feather-left) * .93),
+      transparent calc(37% + var(--edge-feather-left))),
+    linear-gradient(to bottom, #000 var(--band-start),
+      rgba(0,0,0,.96) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .125),
+      rgba(0,0,0,.84) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .25),
+      rgba(0,0,0,.68) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .375),
+      rgba(0,0,0,.50) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .50),
+      rgba(0,0,0,.32) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .625),
+      rgba(0,0,0,.16) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .75),
+      rgba(0,0,0,.04) calc(var(--band-start) + var(--hero-bottom-upper-fade) * .875),
+      transparent calc(var(--band-start) + var(--hero-bottom-upper-fade))),
+    radial-gradient(ellipse 20% 32% at 58% 100%, transparent 18%, #000 98%);
+  mask-composite: intersect;
+}
+.hero-story {
+  width: min(90%, 640px);
+  margin: 44px auto 0;
+}
+.hero-story h2 { margin-bottom: 18px; max-width: 18ch }
+.hero-story .snapshot {
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  margin: 26px 0;
+  padding: 22px 0;
+  row-gap: 20px;
+}
+.hero-story .metric { justify-content: flex-start; gap: 12px }
+.hero-story .metric:nth-child(odd) { border: 0; padding-left: 0 }
+.hero-story .metric strong { font-size: 1.65rem }
+.hero-story .metric span { font-size: .83rem }
+.hero-shadow { display: none }
+
+/* Static desktop layout also works before JavaScript and with reduced motion. */
+@media (min-width: 992px) {
+  .hero-sticky-viewport { display: grid; grid-template-rows: auto auto }
+  .hero-frame { grid-row: 1; height: auto; bottom: 0 }
+  .hero-story { grid-row: 2 }
+}
+@media (min-width: 992px) and (max-width: 1080px) {
+  .hero .search { gap: 8px; padding-left: 12px }
+  .hero .search input { font-size: .92rem }
+  .hero .search .button { padding-inline: 18px }
+}
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  .flight #hero-stage { height: var(--stage-scroll-height); margin-top: -88px }
+  .flight .hero-sticky-viewport {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+  }
+  .flight .hero-frame { height: 100%; transform-origin: center }
+  .flight .hero-copy { padding: 0 }
+  .flight .hero-story {
+    position: absolute;
+    left: 56%;
+    width: min(39%, 585px);
+    top: 54%;
+    margin: 0;
+    opacity: 0;
+  }
+  .flight .hero-shadow {
+    display: block;
+    inset: auto;
+    left: 5%;
+    top: 54%;
+    width: 46%;
+    height: min(64vh, 43vw);
+    transform: translateY(-50%);
+    border-radius: var(--frame-target-radius);
+    box-shadow: 0 22px 52px -26px rgba(18,58,38,.38);
+    opacity: 0;
+  }
+  .flight .hero-blend { --top-offset: 90px }
+  .flight.in-view .hero-frame, .flight.in-view .hero-reveal img { will-change: transform }
+}
+@media (max-width: 991px) {
+  .hero-copy,.hero-story { width: min(90%,650px); margin-inline: auto }
+  .hero-copy { padding: 26px 0 14px }
+  .hero-frame { position: relative; height: clamp(260px,55vw,500px) }
+  .hero-reveal { inset: -16px 0 }
+  .hero-blend {
+    background: linear-gradient(to bottom, var(--hero-bg-cream), transparent 23%, transparent 80%, var(--hero-bg-cream));
+  }
+  .cream-fade { display: none }
+  .hero-story { margin-top: 26px }
+}
+@media (max-width: 640px) {
+  .hero-copy,.hero-story { width: calc(100% - 36px) }
+  .hero-story .metric { gap: 6px }
+}
+@keyframes hero-settle {
+  from { opacity: 0; transform: scale(1.07) }
+  to { opacity: 1; transform: scale(1.02) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero.entering .hero-reveal { animation: hero-settle 850ms var(--ease-out-expo) both }
+  .hero .hero-copy em,.hero .hero-copy p,.hero .hero-actions { animation-duration: 850ms }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-frame,.hero-reveal img,.hero-copy,.hero-story { transform: none !important; opacity: 1 !important }
+}

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgroLink • Stitch prompt guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7ef;color:#21392e;font:16px/1.55 "Segoe UI",sans-serif}header{background:#103e30;color:white;padding:24px 6%}header strong{font-size:21px}header span{color:#d4e6ce;margin-left:16px}main{max-width:1230px;margin:32px auto;padding:0 24px;display:grid;grid-template-columns:285px 1fr;gap:30px}article{min-width:0}nav{max-height:65vh;overflow:auto}button,select,input{font:inherit;border:1px solid #b1c3b6;background:white;color:inherit;border-radius:8px;padding:10px 14px;cursor:pointer}button:hover{background:#e1efdf}input,nav button,select{width:100%;text-align:left;margin-bottom:5px}nav button{background:transparent;border:0;font-size:15px}nav button[aria-current=true],#copy{background:#15543e;color:white}h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:8px 0 18px}small{color:#486755;letter-spacing:1px;font-weight:700}textarea{width:100%;height:44vh;min-height:310px;resize:vertical;padding:22px;font:16px/1.6 "Segoe UI",sans-serif;color:#21392e;border:1px solid #c2d2c6;border-radius:12px}footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#copy{margin-right:auto}button:disabled{opacity:.4}summary{cursor:pointer;font-weight:600}details{margin:16px 0}#result{font-weight:bold}label{display:block;margin-bottom:6px;font-weight:600}@media(max-width:760px){main{display:block;margin:16px auto;padding:0 14px}nav{max-height:135px;margin-bottom:20px}header span{display:block;margin:0}textarea{padding:12px}}
+</style>
+<header><strong>AgroLink</strong><span>Google Stitch prompt guide</span></header>
+<main><aside><label for="search">Find a screen</label><input id="search" type="search" placeholder="Try Buyer or Cart"><nav aria-label="Screens"></nav></aside>
+<article><small id="position"></small><h1></h1>
+<p>Start with Home in one Stitch project. Copy the full prompt and generate one screen. Review it, then use Next. Keep Home as the visual reference and reuse the first dashboard for each role. Every prompt includes the design brief.</p>
+<details open><summary>Dynamic website behaviour</summary><p id="interaction"></p></details>
+<details><summary>How the live website will work</summary><p>Stitch uses example records for the design. In the working site, PHP renders initial data through PDO and MySQL. jQuery AJAX sends search terms, form changes and status updates to PHP. PHP checks the session, permissions, ownership and input before returning authorized data. JavaScript refreshes affected components and announces results. Use transactions for checkout and offer acceptance. Refresh notifications periodically and when returning to a dashboard.</p></details>
+<label for="mode">Design pass</label><select id="mode"><option>Desktop · 1440 px</option><option>Mobile · 390 px</option><option>Alternate state · focused revision</option></select>
+<textarea aria-label="Full Stitch prompt" readonly></textarea>
+<footer><button id="copy">Copy full prompt</button><button id="previous">Previous</button><button id="next">Next →</button></footer>
+<p id="result" role="status"></p>
+<details><summary>How to review each screen</summary><p>Check the page title, active navigation, role permissions, prices, units and primary action. Follow the buyer order through to the farmer. Compare the two sides of procurement and agreement acceptance. Generate mobile variants after the desktop layouts are consistent. For alternate states, replace the suggested state in Stitch if needed.</p></details>
+<details><summary>Scope and sample data</summary><p>Example names, dates and amounts are fictional. The visual tokens are proposed. Public visitors see published products. Product publication rules and multi-farm checkout remain open. The optional subscription group needs supervisor confirmation. Shared layouts can be reused with the relevant role shell. Use the <a href="AgroLink_System_Sitemap.md">sitemap</a> and <a href="AgroLink_UI_Wireframes.md">wireframes</a> for review.</p></details></article></main>
+<script>
+const screens=[
+ [
+  "Public",
+  "Home",
+  "Create a welcoming agricultural marketplace homepage. Use a cream split hero with the headline “Find fresh produce from Sri Lankan farms”, short copy about buying produce, planning cultivation and coordinating project support, a solid Browse marketplace button and outlined Create account. On the right use a wide editorial photo of a Sri Lankan grower sorting tomatoes in a field, natural daylight, softly rounded edges. Below show Available products with four equal photo cards for tomatoes, carrots, beans and bananas, district and unit price. Follow with three brief role introductions and a simple footer. Keep the first product row visible near the fold."
+ ],
+ [
+  "Public",
+  "Marketplace",
+  "Use Home / Marketplace breadcrumbs, a prominent live search field, result count and sort dropdown. Place category, district, LKR price range and availability filters in a narrow left column with Clear filters. Show a three-column grid of evenly cropped produce photos, names, districts, unit prices and View product links. Lead with the tomato example. Include pagination. In the Buyer variant preserve the grid and use the Buyer shell."
+ ],
+ [
+  "Public",
+  "Product Detail",
+  "Place breadcrumbs above a large tomato photograph on the left. On the right show product name, category, district, public farm name, unit price, available quantity, short description and Log in as buyer. Keep private contact details hidden. Reuse this layout for the signed-in buyer."
+ ],
+ [
+  "Public",
+  "Login",
+  "Use a narrow white form panel beside a quiet photograph of terraced fields. Include email, password with reveal control, Forgot password, Log in and Create account. Show where a general sign-in error appears. Direct successful login to the assigned dashboard without a role selector."
+ ],
+ [
+  "Public",
+  "Register",
+  "Use a single centered account form. Start with three selectable cards for Farmer, Buyer and Investor. Show Buyer selected with Individual or Business radio controls, name and conditional business name, email, password and confirmation. Include Create account and Back to login. Only Buyers see buyer type. Use inline guidance for an email already in use."
+ ],
+ [
+  "Public",
+  "Forgot Password",
+  "Reuse the Login panel with a short instruction, one labeled email field, Request reset link and Back to login. Use a neutral success message that works for any entered address."
+ ],
+ [
+  "Public",
+  "Reset Password",
+  "Show new password and confirmation with reveal controls, Save password and a return to Login. For an expired link replace the form with Request another link."
+ ],
+ [
+  "Buyer",
+  "Buyer Dashboard",
+  "Start with Browse marketplace and Create request. Show three linked counts for open procurement requests, received offers and current orders. Below use recent requests with offer counts alongside recent orders with status and View order. Include a Future harvests link."
+ ],
+ [
+  "Buyer",
+  "Marketplace",
+  "Reuse the public Marketplace grid, produce photos, filters, search, sort and pagination inside the Buyer shell. Highlight Marketplace. Show the cart count in the header and preserve filters when returning from Product Detail."
+ ],
+ [
+  "Buyer",
+  "Product Detail",
+  "Reuse the public tomato detail layout. Replace the guest login action with a quantity stepper in kg, calculated line total and Add to cart. Use 5 kg selected. After adding, provide a View cart link in a success message. Explain the stock limit beside the stepper."
+ ],
+ [
+  "Buyer",
+  "Cart",
+  "Show one farm with a product thumbnail, unit price, editable quantity, Update, Remove and line total. Use 5 kg of tomatoes. Align a summary panel with subtotal, total and Review checkout. Provide Continue shopping. Keep the example to one farmer while multi-farm rules are pending."
+ ],
+ [
+  "Buyer",
+  "Checkout",
+  "Present the same farm, item, quantity and server-confirmed prices as a read-only review. Show availability, total, Back to cart and Place order. Reserve a clear inline alert for stock or price changes that require another review. Successful placement opens Order Detail."
+ ],
+ [
+  "Buyer",
+  "My Orders",
+  "Use a status filter and recent-first order history with order number, date, farmer, item summary, total, textual status and View order. Lead with order AL-1042. Include pagination."
+ ],
+ [
+  "Buyer",
+  "Order Detail",
+  "Show AL-1042 with an order placed confirmation, Pending status, farm name and itemized tomato order. Put the total below the items and show a dated status history with only events that occurred. Include Back to my orders. Keep status read-only."
+ ],
+ [
+  "Buyer",
+  "Future Harvests",
+  "Show a crop search and results with photo, location, expected harvest date, estimated quantity, indicative unit price and View harvest. Lead with 300 kg of carrots expected 18 Feb 2027 in Nuwara Eliya. Keep future produce visually distinct from available stock."
+ ],
+ [
+  "Buyer",
+  "Harvest Detail",
+  "Show the carrot photo, public farm name, district, estimated harvest date and quantity, and indicative LKR price per kg. Label projections as estimates. End with Back to future harvests. Omit purchase and reservation actions."
+ ],
+ [
+  "Buyer",
+  "My Procurement Requests",
+  "Use Create request above a searchable table of crop, quantity, required date, district, status, offers received and View request. Show the open carrot request first."
+ ],
+ [
+  "Buyer",
+  "Add or Edit Request",
+  "Design a single form with crop, quantity and unit, minimum and maximum preferred LKR price per unit, required district and date. Show the carrot example entered, Publish request and Cancel. Reuse as Save changes for an open request."
+ ],
+ [
+  "Buyer",
+  "Request Detail",
+  "Show the open carrot request summary, price range, required date and status. Place Edit and Close request beside it only while open. Show a Received offers preview with farmer, quantity, price and View all offers. Confirm closure before applying."
+ ],
+ [
+  "Buyer",
+  "Received Procurement Offers",
+  "Keep the carrot request summary above a comparison table with farmer, quantity, unit price, comments preview, status and View offer. Include two submitted offers. Clearly state that only one offer can be accepted."
+ ],
+ [
+  "Buyer",
+  "Procurement Offer Detail",
+  "Show the requested and offered amounts side by side, farmer and full comments. Present separate Accept offer and Reject offer controls with decision-specific confirmation. For a closed request or prior acceptance disable acceptance with a reason. Rejection affects the selected offer. Avoid creating an automatic order."
+ ],
+ [
+  "Farmer",
+  "Farmer Dashboard",
+  "Provide Add product, Publish harvest and Create cultivation plan. Show linked totals for products, harvest listings, incoming orders, cultivation plans and proposals. Below place incoming orders beside proposal statuses, with a link to open procurement requests."
+ ],
+ [
+  "Farmer",
+  "Farms",
+  "Use Add farm and a list of owned farms with name, district, land area and View farm. Lead with Green Valley Farm. Keep actions for each farm in its own row."
+ ],
+ [
+  "Farmer",
+  "Farm Detail",
+  "Show farm name, location, land area and notes. Give Edit farm prominence. Put Remove farm behind confirmation and show a helpful reason if linked records prevent removal. Link back to Farms."
+ ],
+ [
+  "Farmer",
+  "Add or Edit Farm",
+  "Create a narrow form for farm name, location, area with unit and farm details. Include Save farm and Cancel. Reuse with prefilled values for editing."
+ ],
+ [
+  "Farmer",
+  "My Products",
+  "Show Add product, search, status filter and product rows with thumbnail, name, farm, stock, price, availability and Edit. Include availability controls and a separate confirmed removal action. Keep review status separate from stock."
+ ],
+ [
+  "Farmer",
+  "Add or Edit Product",
+  "Use an owned farm dropdown, product name, category, description, unit, LKR price, available quantity and optional image upload with preview. Add clear inline validation and Save product. Keep publication status explicit without assuming every submission goes live immediately."
+ ],
+ [
+  "Farmer",
+  "My Harvest Listings",
+  "Show Add harvest listing and rows for crop, estimated quantity, district, expected date, indicative price and status. Include View, Edit and Close listing where applicable."
+ ],
+ [
+  "Farmer",
+  "Harvest Detail",
+  "Display the farmer’s own crop, quantity estimate, location, expected date and indicative price. Show current status, Edit listing and Close listing with confirmation. Link back to My harvest listings."
+ ],
+ [
+  "Farmer",
+  "Add or Edit Harvest Listing",
+  "Design a form for crop, estimated quantity with unit, expected harvest date, location and indicative LKR unit price. Include Publish harvest and Cancel. Use Save changes in edit mode."
+ ],
+ [
+  "Farmer",
+  "Open Requests",
+  "Show searchable open buyer requests with crop, required quantity, preferred price range, location and date. Lead with the carrot request. Provide View request and a link to My procurement offers."
+ ],
+ [
+  "Farmer",
+  "Request Detail",
+  "Show the carrot request terms, required location and deadline. Give Submit procurement offer prominence while open. Show a closed explanation if the request becomes unavailable. Keep other farmers’ offers private."
+ ],
+ [
+  "Farmer",
+  "Submit Procurement Offer",
+  "Keep a compact carrot request summary above quantity, offered LKR price per unit and comments. Show 100 kg at LKR 195 per kg, calculated total LKR 19,500 and Submit offer. Include Cancel and submission feedback."
+ ],
+ [
+  "Farmer",
+  "My Procurement Offers",
+  "Show only this farmer’s submissions with request, date, quantity, price, status and View offer. Include submitted, accepted and rejected examples. Link to Open requests."
+ ],
+ [
+  "Farmer",
+  "Procurement Offer Detail",
+  "Display the original request beside the farmer’s submitted quantity, price and comments. Show the buyer decision as read-only text with its date when available. Include Back to my procurement offers."
+ ],
+ [
+  "Farmer",
+  "Incoming Orders",
+  "Use a status filter, order number, date, buyer, quantities, order total, status and View order. Lead with the pending AL-1042 tomato order."
+ ],
+ [
+  "Farmer",
+  "Order Detail",
+  "Reuse the buyer’s AL-1042 item summary and status history. Add a farmer-only status panel showing permitted decisions for the current state, with confirmation and Update status. Show acceptance and rejection as distinct choices for a pending order. Include buyer notification feedback."
+ ],
+ [
+  "Farmer",
+  "Cultivation Plans",
+  "Show Create cultivation plan and a table of owned plans with crop, farm, area, planting date, expected harvest, estimated yield and View plan. Lead with a tomato plan for Green Valley Farm."
+ ],
+ [
+  "Farmer",
+  "Add or Edit Plan",
+  "Use an owned farm selector, crop, land area with unit, planting date, expected harvest date, estimated yield and expected LKR selling price per unit. Show Save plan and Cancel. Flag an expected harvest date earlier than planting."
+ ],
+ [
+  "Farmer",
+  "Plan Detail",
+  "Show the tomato plan with Edit plan and Create funding proposal. Place itemized expenses with Add expense, Edit and Remove beside an estimates panel. Use 500 kg × LKR 240 for LKR 120,000 revenue, LKR 80,000 expenses and LKR 40,000 estimated profit. Label projections clearly. Include a simple labeled cost versus revenue bar chart and Save changes."
+ ],
+ [
+  "Farmer",
+  "Add or Edit Expense",
+  "Design a focused dialog over Plan Detail with description, category, estimated LKR amount and date. Provide Save expense and Cancel. Show where recalculated totals appear after saving."
+ ],
+ [
+  "Farmer",
+  "My Proposals",
+  "Show Create proposal above rows for linked plan, purpose, requested amount, duration, review status and received offer count. Include draft, under review and approved examples with View proposal."
+ ],
+ [
+  "Farmer",
+  "Add or Edit Proposal",
+  "Use a linked cultivation plan selector and prefill crop and estimated costs. Collect project description, purpose, requested LKR amount, expected duration and proposed terms. Include Save draft and Submit for review. Allow editing only in editable states."
+ ],
+ [
+  "Farmer",
+  "Proposal Detail",
+  "Show linked plan, project description, purpose, amount, duration, estimated costs, proposed terms and review status. Show Edit and Submit for review on drafts. For approved proposals show Received funding offers and View offers. Use the approved state for this screen."
+ ],
+ [
+  "Farmer",
+  "Received Funding Offers",
+  "Show proposal context above a table of investor, offered amount, proposed arrangement, date, status and View offer. Keep the list scoped to the selected proposal."
+ ],
+ [
+  "Farmer",
+  "Funding Offer Detail",
+  "Show the submitted arrangement and full terms alongside the proposal summary. Include separate Accept offer and Reject offer confirmations. Explain that accepting prepares an agreement for both parties to review. Link to Agreement Detail after acceptance."
+ ],
+ [
+  "Farmer",
+  "Funding Agreements",
+  "List project, investor, recorded amount, agreement status, both acceptance states and View agreement. Separate awaiting acceptance from active records using a status filter."
+ ],
+ [
+  "Farmer",
+  "Agreement Detail",
+  "Show a read-only final terms document with project, parties, amount and arrangement. Display independent farmer and investor acceptance timestamps or Pending. Show Accept final terms only for the signed-in party while pending. After both accept, show Active and link to Project progress and Publish progress update. Keep accepted terms locked."
+ ],
+ [
+  "Farmer",
+  "Publish Progress Update",
+  "Use a compact active agreement summary, update title, descriptive text and Publish update with Cancel. Show where the dated entry appears in Project progress and indicate that the associated investor receives a notification."
+ ],
+ [
+  "Investor",
+  "Investor Dashboard",
+  "Show Browse funding opportunities, counts of submitted offers, accepted agreements and recent project updates. Place offer statuses beside a dated progress feed with links to the relevant records."
+ ],
+ [
+  "Investor",
+  "Funding Opportunities",
+  "List approved published projects with crop, purpose, required amount, duration and View opportunity. Use restrained crop photos and readable summaries. Keep all sample amounts illustrative."
+ ],
+ [
+  "Investor",
+  "Opportunity Detail",
+  "Display the approved project description, cultivation overview, crop, purpose, duration, estimated costs, required amount and proposed terms. Include Submit funding offer. Keep private farm records out of the overview."
+ ],
+ [
+  "Investor",
+  "Submit Funding Offer",
+  "Show the project summary and a form for illustrative offered amount, proposed arrangement and terms. Include Submit offer, Cancel and a short explanation that the prototype records proposals only."
+ ],
+ [
+  "Investor",
+  "My Funding Offers",
+  "Display the signed-in investor’s proposals and submitted amounts, dates, decision statuses and View offer. Provide a link to Funding opportunities."
+ ],
+ [
+  "Investor",
+  "Funding Offer Detail",
+  "Show project context, submitted amount, arrangement and full terms with read-only farmer decision. For an accepted offer show Review agreement and distinguish offer acceptance from final agreement activation."
+ ],
+ [
+  "Investor",
+  "Funding Agreements",
+  "Reuse the farmer agreement list with Farmer as the other party. Show project, amount, both acceptance states, status and View agreement. Scope the records to this investor."
+ ],
+ [
+  "Investor",
+  "Agreement Detail",
+  "Reuse the Farmer Agreement Detail document and the same final terms. Show farmer accepted with timestamp and investor pending. Include Accept final terms for the investor only. Once both accept, show Active and View project progress. Keep terms read-only."
+ ],
+ [
+  "Investor",
+  "Project Progress",
+  "Show an active agreement summary and a newest-first timeline of dated farmer updates with title and description. Use realistic milestones such as seedling transplanting. Include Back to agreement. Keep the investor view read-only."
+ ],
+ [
+  "Administrator",
+  "Administrator Dashboard",
+  "Show compact counts for users, listings, orders, proposals and optionally subscriptions. Below, use two review queues for submitted or reported listings and funding proposals, each with owner, status and Review. Include View reports."
+ ],
+ [
+  "Administrator",
+  "Users",
+  "Place user search, role and status filters above a paginated table of name, role, account status and View user. Provide Provision administrator for authorized administrators only."
+ ],
+ [
+  "Administrator",
+  "User Detail",
+  "Display the selected account, role and status. Present authorized Activate, Suspend or Deactivate actions according to current status. Use a confirmation dialog identifying the account and consequence."
+ ],
+ [
+  "Administrator",
+  "Provision Administrator",
+  "Use a restricted form with name, email and fixed Administrator role. Display an explicit confirmation before assigning administrator access. Keep this separate from public registration."
+ ],
+ [
+  "Administrator",
+  "Categories",
+  "List product categories with Add category and Edit. Keep product counts secondary. Include a search field and clear empty state."
+ ],
+ [
+  "Administrator",
+  "Add or Edit Category",
+  "Show a small dialog with a category name field, duplicate-name validation, Save category and Cancel. Keep the underlying category list recognizable."
+ ],
+ [
+  "Administrator",
+  "Listing Review",
+  "Show submitted and reported listings with a status filter, thumbnail, product name, farmer, review context and Review listing. Avoid assuming a universal publication gate."
+ ],
+ [
+  "Administrator",
+  "Listing Review Detail",
+  "Show submitted photo, category, description, farm, stock, price and current review status. Include Approve and Reject. Isolate Remove listing for applicable violations with confirmation."
+ ],
+ [
+  "Administrator",
+  "Funding Proposal Review",
+  "Show a review queue with project title, farmer, crop, requested amount, submission date, status and Review proposal. Use a clear pending filter."
+ ],
+ [
+  "Administrator",
+  "Proposal Review Detail",
+  "Present submitted project fields, linked cultivation summary, costs, duration and proposed terms. Provide distinct Approve and Reject confirmations. Explain that only approved and published opportunities appear to investors."
+ ],
+ [
+  "Administrator",
+  "Orders",
+  "Create an authorized oversight list with order number, buyer, farmer, date, total and status. Show View order only where permitted. Include status and date filters."
+ ],
+ [
+  "Administrator",
+  "Order Detail",
+  "Display the authorized AL-1042 order with parties, line items, total and status history. Use a read-only oversight layout. Link back to Orders."
+ ],
+ [
+  "Administrator",
+  "Reports",
+  "Use tabs for Marketplace, Orders, Funding and optional Subscriptions. Start on Orders with a date range, summary counts, labeled breakdown chart and accessible results table. Show Download XML for supported PHP-generated exports and Download CSV where available. Reuse this layout for each report."
+ ],
+ [
+  "Administrator",
+  "Audit Logs",
+  "Show a read-only paginated event table with date and time, actor, action, record reference and result. Include action and date filters. Use account status changes and approvals as examples. Exclude credentials and tokens."
+ ],
+ [
+  "Shared",
+  "Profile",
+  "Start with the Farmer shell. Show name, email, contact and location, with Save changes and Cancel. Adapt for Buyer using individual or business details, and for Investor and Administrator using common account fields. Keep role read-only."
+ ],
+ [
+  "Shared",
+  "Notifications",
+  "Start with the Buyer shell. Show All and Unread filters, unread count, dated order and offer messages, Mark as read and an authorized link per message. Adapt events to the current role and include a clear read indicator."
+ ],
+ [
+  "Shared",
+  "Access denied",
+  "Use the current signed-in header and a compact explanation that this page is unavailable for the account. Provide Return to dashboard. Preserve record privacy."
+ ],
+ [
+  "Shared",
+  "Session expired",
+  "Show a focused session-expired panel with Log in again and Home. Hide private data behind the panel. Reuse the public authentication styling."
+ ],
+ [
+  "Optional",
+  "Current Plan",
+  "Use the eligible Farmer shell. Show current plan, status, start and end or renewal dates, included features, configured usage limits and Compare plans. Mark the module as simulated."
+ ],
+ [
+  "Optional",
+  "Available Plans",
+  "Show Free and an eligible role-specific example plan with administrator-configured LKR display price, period, features and limits. Mark the current plan and provide Request plan. Keep plan changes simulated."
+ ],
+ [
+  "Optional",
+  "Subscription Request",
+  "Show selected plan, features, limits, illustrative price and billing period. Include Submit request and Cancel. After submission show Pending administrator review and Return to current plan."
+ ],
+ [
+  "Optional",
+  "Plans",
+  "Use Administrator navigation with Subscriptions selected. Show plan name, LKR display price, period, limits and status. Include Add plan, Edit and confirmed Activate or Deactivate."
+ ],
+ [
+  "Optional",
+  "Add or Edit Plan",
+  "Use Administrator navigation. Collect plan name, displayed price in LKR, billing period, feature toggles and usage limits. Show a summary preview and Save plan."
+ ],
+ [
+  "Optional",
+  "Subscription Records",
+  "Use Administrator navigation. Show user, selected plan, status, start and end dates and View subscription. Include a pending request filter."
+ ],
+ [
+  "Optional",
+  "Subscription Detail",
+  "Use Administrator navigation. Show the selected user, plan, status, dates and simulated Activate, Change plan and Cancel subscription actions with confirmation and notification feedback."
+ ]
+]
+const menus={
+Public:'AgroLink wordmark, Home, Marketplace, Login and Register in a horizontal header.',
+Buyer:'Buyer Dashboard, Marketplace, Future Harvests, My Procurement Requests, My Orders. Include Cart in the header.',
+Farmer:'Farmer Dashboard, Farms, Products, Future Harvests, Procurement, Incoming Orders, Cultivation Plans, Funding.',
+Investor:'Investor Dashboard, Funding Opportunities, My Funding Offers, Funding Agreements.',
+Administrator:'Administrator Dashboard, Users, Categories, Listing Review, Funding Proposal Review, Orders, Reports, Audit Logs.'
+}
+const find=selector=>document.querySelector(selector)
+const area=find('textarea')
+const mode=find('#mode')
+function interactionFor(role,title){
+ const flows={
+  Home:'Add a crop search with live suggestions to the hero. Typing “tom” suggests Tomatoes. Enter opens Marketplace with the query applied. Load available products from current listings. Open Product Detail from a card. Browse marketplace and Create account lead to Marketplace and Register.',
+  Marketplace:'Update matching cards, result count and pagination together as users type or change filters. Show loading placeholders during search. Discard outdated responses. Provide Clear filters for zero matches. Preserve results when returning from a product.',
+  'Product Detail':role==='Public'?'Log in as buyer opens Login. After authentication show the role dashboard with a return link to the selected product for Buyers.':'Changing quantity instantly updates the total. Adding 5 kg shows LKR 1,200, refreshes the cart badge and offers View cart. Show a stock warning for excess quantities.',
+  Cart:'Update line totals, subtotal and cart count after every confirmed edit. Removing the last item reveals Browse marketplace. Review checkout opens Checkout.',
+  Checkout:'Disable Place order while submitting. Show a price or stock conflict inline and require another review. On success open Order Detail and refresh the farmer’s Incoming Orders. In this example 80 kg becomes 75 kg after the order commits.',
+  Register:'Switch role-specific fields in place. Show business name only for Business buyers. Keep common fields when switching roles and focus the first invalid field after submission.',
+  Login:'Show a pending state while authenticating. Open the assigned dashboard on success or show an accessible error and allow retry.',
+  Notifications:'Open the associated authorized record from each message. Mark as read updates the row and unread badge together. Restore the previous state on failure.',
+  'Plan Detail':'Recalculate estimated totals and redraw the chart when expenses, yield or price change. Distinguish unsaved calculations from saved server-confirmed values.',
+  'Procurement Offer Detail':role==='Buyer'?'Confirm acceptance or rejection separately. On acceptance refresh the request and disable other accept actions. On rejection update just that offer. If another decision already closed the request, reload the current status.':'Refresh the read-only decision when returning from a notification.',
+  'Agreement Detail':'After acceptance display the signed-in party’s recorded timestamp. Refresh when the other party accepts. Unlock project progress only after both accept.',
+  Reports:'Changing tabs or dates refreshes the summary, chart and table together. Export the current authorized selection.',
+  'Order Detail':role==='Farmer'?'After a permitted status change succeeds update the timeline and incoming order list. Notify the buyer. On failure retain the previous status.':'Refresh the status timeline when the order opens or a status notification arrives. Preserve the order summary.',
+  'Session expired':'Log in again opens Login. Home returns to the public site.',
+  'Access denied':'Return to dashboard opens the current role’s dashboard.'
+ }
+ if(flows[title])return flows[title]
+ if(title.endsWith('Dashboard'))return 'Populate counts and recent activity from current authorized records. Open the matching filtered list from each count. Refresh summaries after changes and when returning to this dashboard.'
+ if(/^(Add|Submit|Publish|Provision|Forgot|Reset|Profile|Subscription Request)/.test(title))return 'Validate fields as the user edits. Disable duplicate submissions while saving. Keep entered values on recoverable errors except sensitive fields. Confirm success and refresh the linked record or destination.'
+ if(/Detail|Review|Available Plans|Current Plan/.test(title))return 'Load the selected record and show actions allowed by its latest status. Confirm consequential decisions. Refresh affected records after success and explain any stale status before retrying.'
+ return 'Populate this list from current authorized records. Refresh results in place as available controls change. Open the selected record and preserve list position on return. Provide an empty state and retry on loading failure.'
+}
+let current=0
+function render(){
+ const [group,title,task]=screens[current]
+ const role=group==='Optional'?(current>=screens.length-4?'Administrator':'Farmer'):group==='Shared'?['Farmer','Buyer','Buyer','Public'][current-screens.length+11]:group
+ const signed=role!=='Public'
+ const shell=signed?'Use a 240 px sidebar with the relevant section active, plus a header with Notifications, Profile and Log out. ':''
+ const variant=mode.selectedIndex===1?'Create only a 390 px mobile adaptation of the existing desktop screen. Collapse navigation into a menu, stack columns, use labeled record cards for wide tables, 44 px touch targets and no horizontal overflow.':mode.selectedIndex===2?'Create a single alternate state of the existing desktop screen. Preserve the layout. Show the most relevant recoverable error or empty state for this task with a clear recovery action.':'Create one high-fidelity desktop web screen at 1440 px. Use a Bootstrap 5 compatible 12-column layout with responsive spacing and a centered content area.'
+ const context=role==='Buyer'||role==='Farmer'||role==='Public'||title.includes('Order')?'If relevant use Green Valley Farm, Badulla, tomatoes at LKR 240/kg, 80 kg available. Order AL-1042 is 5 kg for LKR 1,200. The separate carrot procurement request is 100 kg at LKR 180–210/kg in Kandy by 20 Feb 2027.':''
+ const interaction=interactionFor(role,title)
+ find('#interaction').textContent=interaction
+ area.value=[
+ 'Design AgroLink — '+title+' for '+role+'. '+variant+' Return only this screen, with English UI copy and no presentation frame. '+(current?'Reuse the established AgroLink visual language and components.':'Establish the visual reference for all later screens.'),
+ 'AgroLink is a Sri Lankan agricultural marketplace with cultivation planning, procurement and project coordination. Use a small original leaf wordmark, forest green #15543E for primary actions, cream #F8F8F1 backgrounds, white surfaces, charcoal #20332A text, muted sage #E4EFE5 and restrained warm orange #E98B42 accents. Use DM Sans, 16 px body text, strong headings, 8 px spacing grid, 12 px corners, subtle borders and minimal shadows. Use authentic natural-light Sri Lankan agricultural photography where relevant. Keep dashboards compact and data-led.',
+ shell+menus[role]+(group==='Optional'?' Add Subscriptions in the appropriate navigation.':''),
+ task,context,
+ 'Design this as part of a dynamic, data-driven website. '+interaction+' Use sample records to demonstrate behaviour. Show clear hover, focus and pressed feedback, short subtle transitions and reduced-motion support. Keep the visual layout stable as data changes. Use accessible inline feedback for AJAX actions. Keep technical implementation instructions out of visible page copy.',
+ 'Use visible field labels, keyboard focus, readable contrast and text alongside status colors. Show realistic data and one coherent screen state. Keep access specific to the assigned role. No payment collection, bank or card forms, investment execution, guaranteed returns, harvest reservations or extra roles. Funding records are illustrative and subscriptions are simulated.'
+ ].filter(Boolean).join('\n\n')
+ find('h1').textContent=title
+ find('#position').textContent=group.toUpperCase()+'   /   '+(current+1)+' OF '+screens.length
+ find('#result').textContent=''
+ find('#previous').disabled=current===0
+ find('#next').disabled=current===screens.length-1
+ document.querySelectorAll('nav button').forEach((button,index)=>button.setAttribute('aria-current',index===current))
+}
+screens.forEach(([group,title],index)=>{
+ const button=document.createElement('button')
+ button.textContent=(index+1)+' · '+group+' / '+title
+ button.onclick=()=>{current=index;render()}
+ find('nav').append(button)
+})
+find('#search').oninput=event=>document.querySelectorAll('nav button').forEach(button=>button.hidden=!button.textContent.toLowerCase().includes(event.target.value.toLowerCase()))
+function step(delta){
+ current+=delta
+ find('#search').value=''
+ find('#search').dispatchEvent(new Event('input'))
+ render()
+ find('nav [aria-current=true]').scrollIntoView({block:'nearest'})
+}
+find('#previous').onclick=()=>step(-1)
+find('#next').onclick=()=>step(1)
+mode.onchange=render
+find('#copy').onclick=async()=>{
+ area.select()
+ try{await navigator.clipboard.writeText(area.value);find('#result').textContent='Copied. Paste into Stitch.'}
+ catch{find('#result').textContent='Prompt selected. Press Ctrl+C to copy.'}
+}
+render()
+</script></html>
