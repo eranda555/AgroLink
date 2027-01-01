@@ -54,9 +54,8 @@ function productCard(array $product): void
         <p class="origin"><?= h($origin) ?></p>
         <div class="line">
           <span class="stock"><?= $quantity ?> <?= h($product['unit']) ?> available</span>
-          <button type="button" class="details" aria-haspopup="dialog"
-                  aria-label="Details for <?= h($product['name']) ?>"
-                  data-description="<?= h($product['description']) ?>">Details <span>→</span></button>
+          <a class="details" href="product.php?id=<?= (int)($product['product_id'] ?? 0) ?>"
+             aria-label="Details for <?= h($product['name']) ?>">Details <span>→</span></a>
         </div>
       </div>
     </article>

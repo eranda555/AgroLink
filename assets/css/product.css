@@ -1,0 +1,63 @@
+.product-page { overflow-wrap:anywhere }
+.product-page > nav span { word-spacing:normal }
+.product-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(22px,3vw,46px); margin-top:28px; align-items:start }
+.lot-photo,.lot-details { background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:20px }
+.lot-photo { position:relative; aspect-ratio:4/3; overflow:clip }
+.lot-photo img { height:100% }
+#expand { position:absolute; inset:0; width:100%; cursor:zoom-in }
+#expand svg { position:absolute; right:16px; top:16px; width:44px; height:44px; background:white; border-radius:50%; padding:11px; color:var(--brand-primary) }
+#expand:focus-visible { outline-offset:-5px }
+#lightbox { width:fit-content; max-width:94vw; padding:0; background:transparent; overflow:clip }
+#lightbox img { width:auto; height:auto; max-width:94vw; max-height:88dvh; object-fit:contain }
+.lot-tools,.lot-tags,.privacy,#order-request { display:flex; align-items:center; gap:12px }
+.lot-tools { color:var(--brand-primary); padding:8px; font-size:.93rem; flex-wrap:wrap }
+#shortlist { margin-left:auto }
+#shortlist[aria-pressed=true] { text-decoration:underline }
+#copy-status { font-size:.85rem; opacity:0 }
+#copy-status.visible { opacity:1 }
+.lot-details { padding:clamp(22px,2.5vw,40px) }
+.lot-tags { flex-wrap:wrap; gap:8px }
+.lot-tags span { border-radius:24px; padding:6px 13px; font-size:.86rem; font-weight:650 }
+.lot-tags span:first-child,.lot-tags .sold { background:#f0f2ef; color:var(--text-secondary) }
+.lot-tags .low { background:#ffede4; color:#954a00 }
+.lot-details h1 { font-size:clamp(2rem,3.5vw,3.2rem); margin:18px 0 2px }
+.lot-price { font-size:1.65rem; font-weight:750; color:var(--brand-primary) }
+.lot-price small { font-size:1.1rem; font-weight:500 }
+.lot-details dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:20px 0 24px; padding:20px 0; border-block:1px solid var(--border-subtle) }
+.lot-details dt { font-size:.88rem; color:var(--text-secondary) }
+.lot-details dd { margin:3px 0 0; font-weight:650 }
+.lot-details dd a { text-decoration:underline; text-underline-offset:3px }
+.lot-details h2 { font-size:1.15rem; margin-bottom:8px }
+.privacy { align-items:flex-start; background:var(--brand-tint); padding:16px; font-size:.9rem; color:var(--brand-hover); border-radius:12px; margin-top:22px }
+.privacy svg { flex:none; margin-top:2px }
+.lot-details .actions { margin-top:22px }
+#order-request { flex-wrap:wrap; margin-top:24px; border-top:1px solid var(--border-subtle); padding-top:20px }
+#order-request h2 { width:100% }
+#order-request label { font-size:.92rem }
+#order-request input { display:block; max-width:150px; margin-top:5px }
+#order-request output { font-weight:700; color:var(--brand-primary) }
+#order-request button { margin-left:auto }
+.related { margin-top:clamp(42px,5vw,76px) }
+.related h2 { margin-bottom:24px; font-size:clamp(1.6rem,2.5vw,2.2rem) }
+.missing { padding:10vh 0; text-align:center }
+.missing .button { margin-top:24px }
+@media(max-width:991.98px) {
+  .product-split { grid-template-columns:minmax(0,1fr); gap:10px }
+  .lot-details .actions { gap:14px }
+}
+@media(max-width:540px) {
+  .lot-details .actions { flex-direction:column; align-items:stretch; text-align:center }
+  #order-request button { width:100% }
+  .lot-tools { font-size:.84rem; gap:6px; padding-inline:0 }
+}
+@keyframes photo-settle { from { transform:scale(1.03) } }
+@keyframes total-pulse { from { opacity:.45 } }
+@media(prefers-reduced-motion:no-preference) {
+  .product-page > nav,.lot-details { animation:catalog-in 550ms var(--ease-out-expo) backwards }
+  .lot-photo img { animation:photo-settle 550ms var(--ease-out-expo) }
+  #lightbox[open] { animation:catalog-pop 280ms var(--ease-out-expo) }
+  #lightbox[open]::backdrop { animation:catalog-fade 200ms }
+  #copy-status { transition:opacity 180ms }
+  #order-request output.pulse { animation:total-pulse 280ms }
+  .related #lots:not(.entered) .product { animation:none }
+}

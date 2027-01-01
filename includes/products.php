@@ -4,14 +4,24 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/db.php';
 
 const PAGE_SIZE = 12;
-const PUBLIC_PRODUCTS = "
+const PRODUCT_FIELDS = 'SELECT p.product_id, p.product_name AS name, p.description, p.unit,
+                p.price, p.available_quantity AS quantity, p.image_path,
+                f.farm_name AS farm, f.district, c.category_name AS category';
+const APPROVED_PRODUCTS = "
     FROM products p
     JOIN farms f ON f.farm_id = p.farm_id AND f.farmer_id = p.farmer_id
     JOIN users u ON u.user_id = p.farmer_id
     JOIN categories c ON c.category_id = p.category_id
-    WHERE p.listing_status = 'active' AND p.approval_status = 'approved'
-      AND p.available_quantity > 0 AND c.status = 'active'
+    WHERE p.approval_status = 'approved' AND c.status = 'active'
       AND u.role = 'farmer' AND u.account_status = 'active'";
+
+const PUBLIC_PRODUCTS = APPROVED_PRODUCTS . " AND p.listing_status = 'active' AND p.available_quantity > 0";
+
+function productImage(?string $path): string
+{
+    return $path && preg_match('~^(assets(?:/images)?|uploads/products)/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$~iD', $path)
+        && is_file(__DIR__ . '/../' . $path) ? $path : 'assets/farm.jpg';
+}
 
 function filterText(array $params, string $name, int $limit): string
 {
@@ -49,7 +59,7 @@ function marketFilters(array $params): array
     return $filters;
 }
 
-function catalogue(array $params, ?PDO $db = null, bool $market = false): array
+function catalogue(array $params, ?PDO $db = null, bool $market = false, ?array $viewer = null): array
 {
     $pageSize = $market ? 6 : PAGE_SIZE;
     $search = filterText($params, 'q', 150);
@@ -111,20 +121,23 @@ function catalogue(array $params, ?PDO $db = null, bool $market = false): array
     $total = (int) $count->fetchColumn();
     $pages = max(1, (int) ceil($total / $pageSize));
     $page = min($page, $pages);
+    $fields = PRODUCT_FIELDS;
+    if ($market && ($viewer['role'] ?? '') === 'buyer') {
+        $fields .= ", EXISTS(SELECT 1 FROM procurement_requests r WHERE r.buyer_id = ?
+            AND r.request_status = 'open' AND r.crop_name = p.product_name AND r.district = f.district) AS matches_request";
+        array_unshift($values, $viewer['user_id']);
+    } elseif ($market && ($viewer['role'] ?? '') === 'farmer') {
+        $fields .= ', (p.farmer_id = ?) AS own_listing';
+        array_unshift($values, $viewer['user_id']);
+    }
     $query = $db->prepare(
-        'SELECT p.product_id, p.product_name AS name, p.description, p.unit,
-                p.price, p.available_quantity AS quantity, p.image_path,
-                f.farm_name AS farm, f.district, c.category_name AS category'
+        $fields
         . $from . ' ORDER BY ' . $sorting[$sort] . ' LIMIT ? OFFSET ?'
     );
     $query->execute([...$values, $pageSize, ($page - 1) * $pageSize]);
     $products = $query->fetchAll();
     foreach ($products as $index => $product) {
-        $path = $product['image_path'] ?? '';
-        if (!preg_match('~^(assets(?:/images)?|uploads/products)/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$~iD', $path)
-            || !is_file(__DIR__ . '/../' . $path)) {
-            $products[$index]['image_path'] = 'assets/farm.jpg';
-        }
+        $products[$index]['image_path'] = productImage($product['image_path']);
     }
 
     // Keep every available district selectable even when a search yields zero matches.

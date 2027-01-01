@@ -47,10 +47,3 @@ $sorts = ['featured' => 'Featured', 'newest' => 'Newest', 'asc' => 'Price: Low t
   <?php productCard(['name'=>'', 'farm'=>'', 'district'=>'', 'price'=>0, 'quantity'=>0,
                      'image_path'=>'assets/farm.jpg', 'unit'=>'', 'description'=>'']); ?>
 </template>
-<dialog id="product-dialog" aria-labelledby="product-title">
-  <form method="dialog"><button aria-label="Close product details">×</button></form>
-  <img alt="">
-  <h2 id="product-title"></h2>
-  <p class="origin"></p><p class="summary"></p><p class="description"></p>
-  <form method="dialog"><button class="button">Back to marketplace</button></form>
-</dialog>

@@ -190,7 +190,7 @@ function mountDock() {
 
 function applyPreference() {
   dispose?.();
-  dispose = enabled.matches ? mountDock() : null;
+  dispose = dock && enabled.matches ? mountDock() : null;
 }
 enabled.addEventListener("change", applyPreference);
 applyPreference();
