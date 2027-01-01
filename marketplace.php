@@ -23,7 +23,7 @@ try {
     $district = filterText($_GET, 'district', 100);
     $sort = filterText($_GET, 'sort', 16);
     $filters = marketFilters($_GET);
-    $initial = catalogue($_GET, $db, true);
+    $initial = catalogue($_GET, $db, true, $user);
 } catch (InvalidArgumentException $error) {
     http_response_code(400);
     $message = $error->getMessage();
@@ -41,28 +41,13 @@ $pages = $initial['pages'];
 $first = ($page - 1) * $initial['pageSize'] + 1;
 $last = $first + count($initial['products']) - 1;
 
-// The empty version is the template for subsequent live results.
-function listing(array $item = []): void
-{
-    $price = $item ? 'LKR ' . number_format((float)$item['price'], 2) . '/' . $item['unit'] : '';
-    $stock = $item ? (float)$item['quantity'] . ' ' . $item['unit'] . ' available' : '';
-    ?>
-    <article class="product">
-      <div class="photo"><img <?php if ($item): ?>src="<?= h($item['image_path']) ?>"<?php endif; ?> alt="" width="480" height="360"></div>
-      <div class="info">
-        <div class="line"><h3><?= h($item['name'] ?? '') ?></h3><b><?= h($price) ?></b></div>
-        <p class="origin"><?= h($item ? $item['farm'] . ' • ' . $item['district'] : '') ?></p>
-        <span class="stock"><?= h($stock) ?></span>
-        <button class="details" type="button" aria-haspopup="dialog" aria-label="View product <?= h($item['name'] ?? '') ?>"
-          data-id="<?= (int)($item['product_id'] ?? 0) ?>" data-note="<?= h($item['description'] ?? '') ?>">View product <span aria-hidden="true">→</span></button>
-      </div>
-    </article>
-    <?php
-}
+require_once __DIR__ . '/includes/listing.php';
+$buyerWorkspace = $headerMinimal = ($user['role'] ?? '') === 'buyer';
 require __DIR__ . '/includes/header.php';
+if ($buyerWorkspace) require __DIR__ . '/includes/buyer_sidebar.php';
 ?>
 <main class="container catalog" id="main">
-  <nav aria-label="Breadcrumb"><a href="index.php">Home</a> / Marketplace</nav>
+  <?php if (!$buyerWorkspace): ?><nav aria-label="Breadcrumb"><a href="index.php">Home</a> / Marketplace</nav><?php endif; ?>
   <h1>Marketplace</h1>
   <p>Browse verified farm-gate produce across Sri Lankan districts with transparent unit pricing.</p>
   <form id="marketplace-catalog" action="marketplace.php" method="get">
@@ -74,7 +59,7 @@ require __DIR__ . '/includes/header.php';
       </div>
       <span id="count" aria-live="polite"><?= $total ? "Showing {$first}–{$last} of $total " . ($total === 1 ? 'listing' : 'listings') : '0 listings' ?></span>
       <button type="button" id="filter-toggle" aria-controls="facets" aria-expanded="false" data-bs-toggle="collapse" data-bs-target="#facets">Filters (0)</button>
-      <label>Sort by <select name="sort">
+      <label>Sort by <select id="sort-select" name="sort">
         <?php foreach ($sorts as $key => $label): ?>
           <option value="<?= h($key) ?>" <?= $sort === $key ? 'selected' : '' ?>><?= h($label) ?></option>
         <?php endforeach; ?>
@@ -91,7 +76,7 @@ require __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
           </fieldset>
           <label class="district">District
-            <select name="district"><option value="">All districts</option>
+            <select id="district-filter" name="district"><option value="">All districts</option>
               <?php foreach ($districts as $name): ?>
                 <option <?= $district === $name ? 'selected' : '' ?>><?= h($name) ?></option>
               <?php endforeach; ?>
@@ -114,10 +99,23 @@ require __DIR__ . '/includes/header.php';
       </aside>
       <section aria-label="Produce listings">
         <div id="failure" role="alert" <?= isset($message) ? '' : 'hidden' ?>><span><?= h($message ?? '') ?></span> <button type="button">Retry</button></div>
-        <div id="lots"><?php foreach ($initial['products'] as $item) listing($item); ?></div>
+        <?php
+        $notes = array_map(static fn($item) => [
+            'category' => $item['category'], 'description' => $item['description'],
+            'product_id' => $item['product_id'], 'quantity' => $item['quantity'], 'price' => $item['price'],
+            'unit' => $item['unit'], 'matches_request' => $item['matches_request'] ?? false,
+            'own_listing' => $item['own_listing'] ?? false
+        ], $initial['products']);
+        ?>
+        <div id="lots" <?php if ($buyerWorkspace): ?>
+          data-cart="<?= h(json_encode($_SESSION['cart'] ?? [])) ?>" data-saved="<?= h(json_encode($_SESSION['saved'] ?? [])) ?>"
+          <?php endif; ?> data-notes="<?= h(json_encode($notes, JSON_THROW_ON_ERROR)) ?>">
+          <?php foreach ($initial['products'] as $item) listing($item, false); ?>
+        </div>
         <div id="no-lots" <?= $total || isset($message) ? 'hidden' : '' ?>>
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
           <h2>No matching produce listings</h2><a data-clear href="marketplace.php">Clear filters</a>
+          <?php if ($buyerWorkspace): ?><p><a href="dashboard.php#create-request">Can't find it? Post a procurement request &rarr;</a></p><?php endif; ?>
         </div>
         <nav id="pages" aria-label="Listing pages" <?= !$total ? 'hidden' : '' ?>>
           <?php
@@ -133,20 +131,38 @@ require __DIR__ . '/includes/header.php';
       </section>
     </div>
   </form>
-  <template id="listing"><?php listing(); ?></template>
-  <dialog id="quick" aria-labelledby="quick-title" aria-modal="true">
+  <template id="listing"><?php listing([], false); ?></template>
+  <dialog id="quick" aria-labelledby="quick-title">
     <form method="dialog"><button aria-label="Close product details">×</button></form>
     <img alt="">
     <h2 id="quick-title"></h2><p class="origin"></p>
     <div class="line"><b></b><span class="stock"></span></div>
+    <span class="quick-category badge"></span>
     <p class="note"></p>
+    <?php if ($buyerWorkspace): ?>
+      <div id="purchase">
+        <label for="buy-qty">Quantity <span id="buy-unit"></span></label>
+        <div class="stepper">
+          <button aria-label="Decrease quantity">-</button>
+          <input id="buy-qty" type="number" min="1" step="0.001" value="1" required>
+          <button aria-label="Increase quantity">+</button>
+        </div>
+        <output for="buy-qty" id="subtotal"></output>
+      </div>
+      <p id="buy-feedback" aria-live="polite"></p>
+    <?php endif; ?>
     <div class="actions">
+      <a class="button full-details">View full details &rarr;</a>
       <?php if (!$user): ?>
-        <a class="button" href="login.php">Log in as a buyer</a><a href="register.php">Register</a>
+        <a class="button login-next" href="login.php">Log in as a buyer</a><a href="register.php">Register</a>
+        <a class="login-next" href="login.php">Save listing</a>
+      <?php elseif ($buyerWorkspace): ?>
+        <button class="button" id="add-cart">Add to cart</button>
+        <button id="save" title="Saved for this session">Save listing</button>
+        <button id="review-cart">View cart</button>
       <?php else: ?>
         <a class="button" href="dashboard.php">Dashboard</a>
       <?php endif; ?>
-      <button type="button" id="save" data-user="<?= (int)($user['user_id'] ?? 0) ?>">Save listing</button>
     </div>
   </dialog>
 </main>

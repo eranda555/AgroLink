@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const desktop = matchMedia("(min-width: 992px)");
   const drawer = document.querySelector("#drawer");
-  if (window.bootstrap?.Collapse) {
+  if (drawer && window.bootstrap?.Collapse) {
     root.classList.add("has-drawer");
     const menu = bootstrap.Collapse.getOrCreateInstance(drawer, { toggle: false });
     drawer.addEventListener("click", event => {

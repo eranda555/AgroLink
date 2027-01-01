@@ -1,0 +1,40 @@
+.buyer main.farm-module { padding-inline:clamp(16px,3vw,36px) }
+.farm-module .coordination { background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:12px; padding:16px }
+.farm-module .tabs a { padding:10px 16px; border-radius:8px }
+.farm-module .tabs [aria-current] { background:var(--brand-tint) }
+.farm-module #farm-editor { display:grid; gap:24px; width:min(100%,760px); margin:auto }
+.farm-module .pair { align-items:start }
+.farm-module textarea { display:block; margin-top:6px; padding:12px; border-radius:8px; border:1px solid #bfc9c2; width:100%; font:400 1rem/1.5 "DM Sans",sans-serif; resize:vertical }
+.farm-module input,.farm-module .pick-trigger { font-weight:400; min-width:0; max-width:100% }
+.farm-module label,.farm-module .pick { min-width:0 }
+.farm-module .pick-trigger { overflow:clip; text-align:left }
+.farm-module .pick-trigger::after { flex:none }
+.farm-module #farm-editor small,.farm-module .danger-text { color:#ba1a1a }
+.farm-module #farm-editor small { display:block; font-weight:500 }
+#farm-note[role=alert] { border-left:3px solid #ba1a1a }
+#farm-note button { color:var(--brand-primary) }
+#farm-confirm .actions { margin-top:20px }
+.cell-stack { display:grid; justify-items:start; gap:6px; min-width:0 }
+.cell-stack img { width:min(92px,100%); aspect-ratio:4/3; border-radius:8px }
+.cell-stack .state,.farm-module td .state { white-space:normal; text-align:left }
+.cell-stack button { text-align:left; font-size:inherit }
+.cell-stack span + span:not(.state) { color:var(--text-secondary) }
+.farm-module .tools .pick { min-width:136px }
+.farm-module #farm-filters { align-items:end }
+.farm-module #farm-results { position:relative; min-width:0 }
+#farm-results.busy:empty { min-height:420px }
+#farm-results.busy::after { content:""; position:absolute; inset:0; border-radius:12px; background:repeating-linear-gradient(white 0 78px,var(--border-subtle) 78px 80px); opacity:.8 }
+@media(prefers-reduced-motion:no-preference) {
+  #farm-results.busy::after { animation:work-load .65s alternate infinite }
+  #farm-results:not(.busy) > * { animation:work-in 160ms ease-out }
+}
+@media(max-width:767.98px) {
+  .cell-stack { justify-items:end }
+  .farm-module .tools .pick,.farm-module .tools label { flex-basis:100% }
+  .farm-module .farm-row { gap:8px }
+}
+
+@media(min-width:1300px) {
+  .farm-module #farm-filters .pick { flex:1 1 144px }
+  .farm-module #farm-filters > label { flex:1.4 1 176px }
+}

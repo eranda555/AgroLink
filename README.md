@@ -8,9 +8,11 @@ AgroLink connects Sri Lankan farmers, buyers and investors. Visitors can browse 
 
 - **Homepage** — Live platform counts, produce search, cultivation highlights and a scroll-responsive farm photograph with reduced-motion support.
 - **Marketplace** — Server-rendered listings with live search, category, district, price and quantity filters, sorting, pagination and shareable URLs. Quick view shows product details and lets visitors save listings for the current browser tab.
+- **Product details** — Open [a sample listing](http://localhost/AgroLink/product.php?id=1) to preview its image, see the farm and district, and browse related produce. Owners can change the unit price from their dashboard.
+- **Order requests** — A buyer can request at least one unit. Submitting reserves stock immediately, records the price and quantity, and creates a farmer notification. The buyer dashboard shows recent orders.
 - **Accounts** — Farmers, buyers and investors can register, sign in and access a dashboard. Administrators can download an XML platform snapshot.
 
-The database also models orders, harvest procurement, cultivation planning and funding agreements. The current web pages do not yet provide complete transaction workflows. Project progress represents agreed support, not payments received.
+Order requests start as pending. Farmer acceptance, cancellation, stock release and dispatch management are still pending implementation. The database also models harvest procurement, cultivation planning and funding agreements. Project progress shows agreed support.
 
 ## Run locally with XAMPP
 

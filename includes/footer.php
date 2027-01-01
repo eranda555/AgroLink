@@ -40,6 +40,7 @@
 <script src="assets/jquery.min.js"></script>
 <?php if ($isHome): ?><script src="assets/js/home-market.js"></script><?php endif; ?>
 <?php if (!empty($isMarketplace)): ?><script type="module" src="assets/js/marketplace.js"></script><?php endif; ?>
-<?php if (!empty($register)): ?><script src="assets/js/register.js"></script><?php endif; ?>
+<?php if (!empty($isProduct)): ?><script type="module" src="assets/js/product.js"></script><?php endif; ?>
+<?php if (!empty($isLogin)): ?><script type="module" src="assets/js/auth.js"></script><?php endif; ?>
 </body>
 </html>

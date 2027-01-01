@@ -5,7 +5,6 @@
   const filters = document.querySelector("#filters");
   const market = document.querySelector("#market");
   const grid = document.querySelector("#grid");
-  const dialog = document.querySelector("#product-dialog");
   const template = document.querySelector("#card");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let request;
@@ -21,23 +20,12 @@
     card.querySelector(".origin").textContent = [item.farm, item.district].filter(Boolean).join(" · ");
     card.querySelector(".stock").textContent = Number(item.quantity).toLocaleString("en-US") + " " + item.unit + " available";
     const details = card.querySelector(".details");
-    details.dataset.description = item.description || "";
+    details.href = "product.php?id=" + item.product_id;
     details.setAttribute("aria-label", "Details for " + item.name);
     card.style.setProperty("--i", Math.min(index, 5));
     card.classList.add("arrive");
     return card;
   }
-
-  grid.addEventListener("click", event => {
-    const card = event.target.closest(".product");
-    if (!card || grid.classList.contains("loading")) return;
-    dialog.querySelector("img").src = card.querySelector("img").src;
-    dialog.querySelector("h2").textContent = card.querySelector("h3").textContent;
-    dialog.querySelector(".origin").textContent = card.querySelector(".origin").textContent;
-    dialog.querySelector(".summary").textContent = card.querySelector("b").textContent + " · " + card.querySelector(".stock").textContent;
-    dialog.querySelector(".description").textContent = card.querySelector(".details").dataset.description;
-    dialog.showModal();
-  });
 
   if (!window.jQuery) return;
   filters.classList.add("enhanced");
